@@ -99,27 +99,30 @@ The MPC numbers its 16 on-screen Q-Links in two different ways:
   from the top, 5–8 the second column, and so on.
 
 The MPC side is the same for both (Q-Link *n* = CC 12+*n* on channel 14). The two
-controller modes only place those CCs so the encoders sit where the knobs are
-on screen. The 4 × 4 grid is folded onto the top two encoder rows: the top half
-of the screen is on the left four encoders, the bottom half on the right four.
+controller modes only place those CCs on the top two encoder rows so they match
+how you read the screen.
 
-**Q-Links Horiz**: left half orange, right half yellow
+**Q-Links Horiz** (left half orange, right half yellow): the top half of the
+screen is on the left four encoders, the bottom half on the right four.
 
 | | Left 4 encoders | Right 4 encoders |
 |---|---|---|
 | Row 1 | 13 14 15 16 | 5 6 7 8 |
 | Row 2 | 9 10 11 12 | 1 2 3 4 |
 
-**Q-Links Vert**: left half blue, right half cyan
+**Q-Links Vert** (left half blue, right half cyan): the same grid turned 90
+degrees, so each pair of encoders above each other follows one column on screen.
 
 | | Left 4 encoders | Right 4 encoders |
 |---|---|---|
-| Row 1 | 1 5 9 13 | 3 7 11 15 |
-| Row 2 | 2 6 10 14 | 4 8 12 16 |
+| Row 1 | 16 12 8 4 | 14 10 6 2 |
+| Row 2 | 15 11 7 3 | 13 9 5 1 |
 
-Every encoder is labelled with its Q-Link number. The third encoder row, the
-faders and the buttons are left at the controller's defaults (on channel 14),
-free for anything else.
+Every Q-Link encoder is labelled with its number. The third encoder row, the
+faders and the buttons are switched off as far as a mode allows: LEDs black (both
+states for the buttons), CC 0 on the controller's global channel.
+
+The modes are built with `node tools/make-modes.mjs <path to lcxl3-mpc-editor/src/editor.html>`.
 
 ## After a firmware update or a preferences reset
 

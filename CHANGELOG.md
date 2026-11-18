@@ -8,5 +8,7 @@
 - The install and revert scripts force-quit the MPC software afterwards so it
   can't write its old mapping back over the change; it restarts by itself.
 - Two Launch Control XL 3 modes: Q-Links Horiz (project screen numbering) and
-  Q-Links Vert (plugin and effect screen numbering).
+  Q-Links Vert (plugin and effect screen numbering). The third encoder row,
+  faders and buttons are inactive: LEDs black, CC 0 on the global channel.
+- `tools/make-modes.mjs` builds the modes with lcxl3-mpc-editor's code.
 - Tests against a made-up MPC, run on every push.
