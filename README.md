@@ -120,7 +120,8 @@ degrees, so each pair of encoders above each other follows one column on screen.
 
 Every Q-Link encoder is labelled with its number. The third encoder row, the
 faders and the buttons are switched off as far as a mode allows: LEDs black (both
-states for the buttons), CC 0 on the controller's global channel.
+states for the buttons), CC 102 on the controller's global channel. CC 102 is
+"undefined" in the MIDI standard, so the MPC and most gear ignore it.
 
 The modes are built with `node tools/make-modes.mjs <path to lcxl3-mpc-editor/src/editor.html>`.
 
