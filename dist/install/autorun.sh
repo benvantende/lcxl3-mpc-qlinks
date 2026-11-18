@@ -1,0 +1,108 @@
+#!/bin/sh
+# LCXL3 Q-Links INSTALLER - https://github.com/benvantende/lcxl3-mpc-qlinks
+# WRITES ONE FILE ON THE MPC: the active MIDI Learn mapping named in
+# /data/Settings/MPC/MPC.settings. Only the 16 Q-Link slots change, to
+# CC 13-28 on MIDI channel 14. Everything else in the file stays the same.
+# A copy of the file as it was is saved on the stick first.
+# Afterwards the MPC software is force-quit and starts again by itself:
+# SAVE YOUR PROJECT BEFORE RUNNING THIS.
+# Result: folder qlinks-install-DONE-<time> or qlinks-install-FAILED-<time>.
+NAME=qlinks-install
+MODE=set
+DONE_MSG="Q-Links 1-16 set to CC 13-28 on channel 14. The MPC software now restarts."
+# ---- shared part, built into each dist/*/autorun.sh by tools/build.sh ----
+# Settings file that names the active MIDI Learn mapping (MPC Live III, OS 3.10.1).
+SET="${QL_SETTINGS:-/data/Settings/MPC/MPC.settings}"
+CH=14      # MIDI channel the LCXL3 Q-Links modes send on (1-16)
+FIRST=13   # Q-Link 1 = CC 13 ... Q-Link 16 = CC 28
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+OUT="$HERE/$NAME-RUNNING"
+rm -rf "$OUT"; mkdir -p "$OUT" || exit 1; sync
+RESULT=FAILED
+
+# Path of the active mapping file, read from MPC.settings.
+active_mapping() {
+  sed -n 's/.*name="MidiLearnPreviousMapping" val="\([^"]*\)".*/\1/p' "$SET" 2>/dev/null | head -n 1
+}
+
+# Print the 16 Q-Link slots (targets 24-39) of mapping file $1.
+show_qlinks() {
+  grep -A1 -E 'Target_control="(2[4-9]|3[0-9])"' "$1" | grep Mapping_ | tr -d '\r' | sed 's/^ *//'
+}
+
+# Write mapping $1 to $2 with the Q-Link slots set (mode=set) or emptied (mode=clear).
+# Every other line is copied unchanged. Fails unless exactly 16 slots were changed.
+edit_qlinks() {
+  awk -v mode="$MODE" -v ch="$CH" -v first="$FIRST" '
+    { if (want) {
+        if (mode == "set") {
+          sub(/Mapping_type="[^"]*"/,    "Mapping_type=\"2\"")
+          sub(/Mapping_channel="[^"]*"/, "Mapping_channel=\"" ch "\"")
+          sub(/Mapping_data1="[^"]*"/,   "Mapping_data1=\"" (first + t - 24) "\"")
+          sub(/Mapping_control="[^"]*"/, "Mapping_control=\"5\"")
+        } else {
+          sub(/Mapping_type="[^"]*"/,    "Mapping_type=\"0\"")
+          sub(/Mapping_channel="[^"]*"/, "Mapping_channel=\"-1\"")
+          sub(/Mapping_data1="[^"]*"/,   "Mapping_data1=\"0\"")
+          sub(/Mapping_control="[^"]*"/, "Mapping_control=\"4\"")
+        }
+        if ($0 ~ /Mapping_type/) { want = 0; done++ }
+      }
+      if (match($0, /Target_control="[0-9]+"/)) {
+        t = substr($0, RSTART + 16, RLENGTH - 17) + 0
+        if (t >= 24 && t <= 39) want = 1
+      }
+      print
+    }
+    END { if (done != 16) exit 3 }' "$1" > "$2"
+}
+
+# The MPC keeps the mapping in memory and writes it back when it shuts down,
+# which would undo the change. Force-quitting it (no save) makes systemd start
+# it again straight away, and it then reads the changed file.
+restart_mpc() {
+  [ -n "$QL_NO_RESTART" ] && { echo "(restart skipped)"; return 0; }
+  if command -v systemctl >/dev/null 2>&1 && systemctl is-active acvs.service >/dev/null 2>&1; then
+    echo "Restarting the MPC software (force-quit, it starts again by itself)."
+    sync
+    systemctl kill -s KILL acvs.service
+  else
+    echo "MPC software not found as acvs.service: restart the MPC by switching it off at the power."
+  fi
+}
+
+# Change the active mapping. Used by install and revert.
+change_mapping() {
+  {
+    DST="$(active_mapping)"
+    echo "Active mapping: $DST"
+    BAK="$OUT/backup - $(basename "$DST")"
+    if [ -z "$DST" ] || [ ! -f "$DST" ]; then
+      echo "No active mapping file found in $SET. Nothing changed."
+    elif ! grep -q 'Target_control="39"' "$DST"; then
+      echo "The active mapping has no Q-Link slots. Nothing changed."
+    elif ! cp "$DST" "$BAK" || ! sync || ! cmp -s "$DST" "$BAK"; then
+      echo "Could not save a backup on the stick. Nothing changed."
+    elif edit_qlinks "$DST" "$DST.tmp" && mv "$DST.tmp" "$DST"; then
+      RESULT=DONE
+      echo "$DONE_MSG"
+      echo; echo "Q-Link slots (Q-Link 1 first):"; show_qlinks "$DST"
+    else
+      rm -f "$DST.tmp"
+      echo "Could not change the mapping. The original file is unchanged."
+    fi
+  } > "$OUT/report.txt" 2>&1
+  finish
+  [ "$RESULT" = DONE ] && restart_mpc
+}
+
+# Rename the progress folder so the result shows in the MPC browser.
+finish() {
+  sync
+  mv "$OUT" "$HERE/$NAME-$RESULT-$STAMP"
+  sync
+}
+# ---- end of shared part ----
+change_mapping

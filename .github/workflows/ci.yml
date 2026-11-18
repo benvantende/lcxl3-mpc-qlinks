@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Built scripts are up to date
+        run: |
+          sh tools/build.sh
+          git diff --exit-code dist/ || { echo "Run sh tools/build.sh and commit dist/"; exit 1; }
+      - name: Tests (system tools)
+        run: sh tests/run.sh
+      - name: Tests (busybox tools, like on the MPC)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq busybox
+          QL_AWK_BUSYBOX=1 sh tests/run.sh

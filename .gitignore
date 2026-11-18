@@ -1,0 +1,7 @@
+# Results the scripts write next to themselves
+qlinks-*-RUNNING/
+qlinks-*-DONE-*/
+qlinks-*-FAILED-*/
+# Files copied from an MPC (may hold personal settings)
+*.settings
+example/
