@@ -49,7 +49,7 @@ run install
 D="$(folder install DONE)"
 check "install finishes with a DONE folder" '[ -n "$D" ]'
 check "install backs up the original" 'cmp -s "$D/backup - New MIDI Mapping 7.xmm" "$T/orig.xmm"'
-check "Q-Link 1 is CC 13 on channel 14" 'grep -A1 "Target_control=\"24\"" "$MAP" | grep -q "Mapping_type=\"2\" Mapping_channel=\"14\" Mapping_data1=\"13\" Mapping_control=\"5\""'
+check "Q-Link 1 is CC 13 on channel 14, relative" 'grep -A1 "Target_control=\"24\"" "$MAP" | grep -q "Mapping_type=\"2\" Mapping_channel=\"14\" Mapping_data1=\"13\" Mapping_control=\"6\""'
 check "Q-Link 16 is CC 28 on channel 14" 'grep -A1 "Target_control=\"39\"" "$MAP" | grep -q "Mapping_channel=\"14\" Mapping_data1=\"28\""'
 check "exactly 16 lines changed" '[ "$(diff "$T/orig.xmm" "$MAP" | grep -c "^>")" = 16 ]'
 check "slot 23 and 40 untouched" '! diff "$T/orig.xmm" "$MAP" | grep -q -E "data1=\"(12|29)\""'
@@ -59,7 +59,7 @@ check "report lists the 16 slots" '[ "$(grep -c "Mapping_type=\"2\"" "$D/report.
 
 run check
 C="$(folder check DONE)"
-check "check reports installed" 'grep -q "Looks installed" "$C/report.txt"'
+check "check reports installed, relative" 'grep -q "Looks installed.*relative" "$C/report.txt"'
 check "check changes nothing" '[ "$(cat "$MAP" | cksum)" = "$(cat "$C/copy - New MIDI Mapping 7.xmm" | cksum)" ]'
 
 run install

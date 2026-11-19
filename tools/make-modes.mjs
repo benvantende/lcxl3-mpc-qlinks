@@ -11,6 +11,7 @@ const X = new Function(core + ";" + blank + "; return { parseSyx, emitSyx, setLa
 
 const CH = 14;          // Q-Links channel (must match src/lib.sh)
 const FIRST = 13;       // Q-Link 1 = CC 13
+const RELATIVE = true;  // Q-Link encoders send relative (must match CONTROL in src/lib.sh)
 const IDLE = 102;       // CC for unused controls: "undefined" in the MIDI spec
 
 // Q-Link numbers per encoder: [row 1 (8 encoders), row 2 (8 encoders)], left to right.
@@ -29,7 +30,7 @@ for (const M of MODES) {
     const p = t.p;
     if (q[t.id]) {                                   // Q-Link encoder: CC on channel 14
       p[3] = (p[3] & 0xf0) | (CH - 1);
-      p[4] &= ~64;
+      p[4] = (p[4] & ~64 & ~2) | (RELATIVE ? 2 : 0);
       p[6] = FIRST - 1 + q[t.id];
       p[1] = ((t.id - 0x10) & 7) < 4 ? M.colL : M.colR;
     } else {                                         // everything else: inactive
@@ -45,7 +46,7 @@ for (const M of MODES) {
 
   const back = X.parseSyx(bytes);
   for (const row of [0x10, 0x18]) console.log(M.name.padEnd(14), row === 0x10 ? "row 1" : "row 2",
-    Array.from({ length: 8 }, (_, i) => { const v = X.view(X.findCtl(back, row + i)); return "Q" + (v.num - FIRST + 1); }).join(" "));
+    Array.from({ length: 8 }, (_, i) => { const v = X.view(X.findCtl(back, row + i)); return "Q" + (v.num - FIRST + 1) + (v.rel ? "r" : ""); }).join(" "));
   const rest = [];
   for (let id = 0x20; id < 0x40; id++) { const v = X.view(X.findCtl(back, id)); if (!(v.glob && v.num === IDLE && v.col === 0 && v.on === 0)) rest.push(id); }
   console.log(M.name.padEnd(14), rest.length ? "NOT inactive: " + rest : "row 3, faders, buttons: black, global channel, CC " + IDLE);

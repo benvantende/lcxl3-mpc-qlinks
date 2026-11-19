@@ -5,3 +5,4 @@ qlinks-*-FAILED-*/
 # Files copied from an MPC (may hold personal settings)
 *.settings
 example/
+build/

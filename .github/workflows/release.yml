@@ -1,0 +1,38 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, for example 1.0.1 (needs a matching section in CHANGELOG.md)"
+        required: true
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: echo "V=${{ github.event.inputs.version || github.ref_name }}" | sed 's/=v/=/' >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          sh tools/build.sh
+          git diff --exit-code dist/
+          sh tests/run.sh
+      - name: Package
+        run: sh tools/package.sh "$V"
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$V" '$0 ~ "^## " v "( |$)" {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "No section for $V in CHANGELOG.md"; exit 1; }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "build/lcxl3-mpc-qlinks-$V.zip" --clobber
+          else
+            gh release create "v$V" "build/lcxl3-mpc-qlinks-$V.zip" --title "$V" --notes-file notes.md --target "$GITHUB_SHA"
+          fi

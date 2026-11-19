@@ -12,8 +12,10 @@ NAME=qlinks-check
   if [ -n "$DST" ] && [ -f "$DST" ]; then
     cp "$DST" "$OUT/copy - $(basename "$DST")"
     echo; echo "Q-Link slots (Q-Link 1 first):"; show_qlinks "$DST"
-    if show_qlinks "$DST" | grep -q "Mapping_channel=\"$CH\" Mapping_data1=\"$FIRST\""; then
-      echo; echo "Looks installed: Q-Link 1 is CC $FIRST on channel $CH."
+    if show_qlinks "$DST" | grep -q "Mapping_channel=\"$CH\" Mapping_data1=\"$FIRST\" Mapping_control=\"6\""; then
+      echo; echo "Looks installed: Q-Link 1 is CC $FIRST on channel $CH, relative."
+    elif show_qlinks "$DST" | grep -q "Mapping_channel=\"$CH\" Mapping_data1=\"$FIRST\" Mapping_control=\"5\""; then
+      echo; echo "Looks installed: Q-Link 1 is CC $FIRST on channel $CH, absolute (an earlier version of this project). Run the installer again for relative."
     else
       echo; echo "Not installed (or set to something else)."
     fi

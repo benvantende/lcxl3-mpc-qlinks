@@ -2,19 +2,23 @@
 # LCXL3 Q-Links INSTALLER - https://github.com/benvantende/lcxl3-mpc-qlinks
 # WRITES ONE FILE ON THE MPC: the active MIDI Learn mapping named in
 # /data/Settings/MPC/MPC.settings. Only the 16 Q-Link slots change, to
-# CC 13-28 on MIDI channel 14. Everything else in the file stays the same.
+# CC 13-28 on MIDI channel 14, relative. Everything else in the file stays the same.
 # A copy of the file as it was is saved on the stick first.
 # Afterwards the MPC software is force-quit and starts again by itself:
 # SAVE YOUR PROJECT BEFORE RUNNING THIS.
 # Result: folder qlinks-install-DONE-<time> or qlinks-install-FAILED-<time>.
 NAME=qlinks-install
 MODE=set
-DONE_MSG="Q-Links 1-16 set to CC 13-28 on channel 14. The MPC software now restarts."
+DONE_MSG="Q-Links 1-16 set to CC 13-28 on channel 14 ($([ "$CONTROL" = 6 ] && echo relative || echo absolute)). The MPC software now restarts."
 # ---- shared part, built into each dist/*/autorun.sh by tools/build.sh ----
 # Settings file that names the active MIDI Learn mapping (MPC Live III, OS 3.10.1).
 SET="${QL_SETTINGS:-/data/Settings/MPC/MPC.settings}"
 CH=14      # MIDI channel the LCXL3 Q-Links modes send on (1-16)
 FIRST=13   # Q-Link 1 = CC 13 ... Q-Link 16 = CC 28
+# How the encoders send: 6 = relative (64 = no change, the LCXL3's relative
+# mode; no jumps), 5 = absolute (0-127; the Q-Link jumps to the encoder).
+# Must match the controller mode: the relative modes in modes/ need 6.
+CONTROL=6
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -35,13 +39,13 @@ show_qlinks() {
 # Write mapping $1 to $2 with the Q-Link slots set (mode=set) or emptied (mode=clear).
 # Every other line is copied unchanged. Fails unless exactly 16 slots were changed.
 edit_qlinks() {
-  awk -v mode="$MODE" -v ch="$CH" -v first="$FIRST" '
+  awk -v mode="$MODE" -v ch="$CH" -v first="$FIRST" -v control="$CONTROL" '
     { if (want) {
         if (mode == "set") {
           sub(/Mapping_type="[^"]*"/,    "Mapping_type=\"2\"")
           sub(/Mapping_channel="[^"]*"/, "Mapping_channel=\"" ch "\"")
           sub(/Mapping_data1="[^"]*"/,   "Mapping_data1=\"" (first + t - 24) "\"")
-          sub(/Mapping_control="[^"]*"/, "Mapping_control=\"5\"")
+          sub(/Mapping_control="[^"]*"/, "Mapping_control=\"" control "\"")
         } else {
           sub(/Mapping_type="[^"]*"/,    "Mapping_type=\"0\"")
           sub(/Mapping_channel="[^"]*"/, "Mapping_channel=\"-1\"")

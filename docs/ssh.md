@@ -29,7 +29,7 @@ grep MidiLearnPreviousMapping /data/Settings/MPC/MPC.settings
 # The mapping files
 ls -la "/nvme/MPC Documents/Midi Learn/"
 
-# Q-Link 1 in the active mapping (should show channel 14, CC 13 when installed)
+# Q-Link 1 in the active mapping (channel 14, CC 13, control 6 when installed)
 grep -A1 'Target_control="24"' "/nvme/MPC Documents/Midi Learn/New MIDI Mapping 7.xmm"
 ```
 

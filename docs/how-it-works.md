@@ -35,7 +35,7 @@ An XML file with one `<pairing>` per target:
 ```xml
 <pairing>
   <Target_ Target_control="24"/>
-  <Mapping_ Mapping_type="2" Mapping_channel="14" Mapping_data1="13" Mapping_control="5"
+  <Mapping_ Mapping_type="2" Mapping_channel="14" Mapping_data1="13" Mapping_control="6"
             Mapping_reverse="0"/>
 </pairing>
 ```
@@ -49,8 +49,11 @@ An XML file with one `<pairing>` per target:
 | `Mapping_control` | 1 toggle, 2 momentary, 3 fixed button, 4 note, **5 absolute CC**, 6 relative offset CC, 7 relative CC (two's complement) |
 | `Mapping_reverse` | 1 reverses the direction |
 
-Akai's own template for the MPD232 maps Q-Links 24–39 exactly like this
-(absolute CC), which is what this project copies. The installer only rewrites the
+Akai's own template for the MPD232 maps Q-Links 24–39 as CCs too, with absolute
+values (control 5). This project uses **control 6, relative offset**: 64 means
+no change, 65 is one step up, 63 one step down. That's the encoding of the Launch
+Control XL 3's "Relative CC" setting, so the MPC adds each turn to the Q-Link's
+current value and nothing jumps. The installer only rewrites the
 `Mapping_` line of targets 24–39 and keeps every other byte, including the
 file's Windows line endings.
 

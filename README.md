@@ -10,10 +10,10 @@ file, using the official developer mode in MPC OS 3.10.1. Because the knobs
 then drive the Q-Links, they follow whatever is on screen: a plugin, an insert
 effect, the project or a pad.
 
-> **Status:** works on the author's MPC Live III with MPC OS 3.10.1.
-> Not tested on other MPC models or other firmware. Still to be confirmed on the
-> hardware: the automatic restart at the end of the install script, and the two
-> controller modes' layouts. Read
+> **Status:** works on the author's MPC Live III with MPC OS 3.10.1, including
+> relative encoders and both layouts. Not tested on other MPC models or other
+> firmware. Still to be confirmed on the hardware: the automatic restart at the
+> end of the install script (the same step done by hand over SSH works). Read
 > [What can go wrong](#what-can-go-wrong) before you start.
 
 Companion project: [lcxl3-mpc-editor](https://github.com/benvantende/lcxl3-mpc-editor),
@@ -37,8 +37,10 @@ a browser editor for the Launch Control XL 3's custom modes.
 | `modes/` | Two custom modes for the Launch Control XL 3 (see [Layouts](#the-two-modes)). |
 | `docs/` | How it works, and how to use SSH instead of a USB stick. |
 
-To download everything: on GitHub, click the green **Code** button, then
-**Download ZIP**, and unpack it.
+To download: open the [latest release](https://github.com/benvantende/lcxl3-mpc-qlinks/releases/latest)
+and download the `lcxl3-mpc-qlinks-….zip` file under **Assets**, then unpack it.
+In that zip the scripts are in `scripts/install`, `scripts/revert` and
+`scripts/check` (in this repository they're in `dist/`).
 
 ## Step by step
 
@@ -58,6 +60,10 @@ done (step 6).
 Send `modes/Q-Links Horizontal.syx` and/or `modes/Q-Links Vertical.syx` to a free
 slot on the Launch Control XL 3, with Novation Components or lcxl3-mpc-editor.
 Both send on MIDI channel 14, so they don't clash with modes on other channels.
+The Q-Link encoders send **relative** values: only which way and how far you
+turn. The MPC adds that to the Q-Link's current value, so nothing jumps when you
+switch plugins or pages. (The value on the controller's screen hovers around 64;
+that's normal, the real value is on the MPC.)
 
 ### 3. Check the MPC's MIDI settings
 
@@ -98,7 +104,7 @@ The MPC numbers its 16 on-screen Q-Links in two different ways:
 - **Vertical** (plugin and effect screens): Q-Links 1–4 are the first column
   from the top, 5–8 the second column, and so on.
 
-The MPC side is the same for both (Q-Link *n* = CC 12+*n* on channel 14). The two
+The MPC side is the same for both (Q-Link *n* = CC 12+*n* on channel 14, relative). The two
 controller modes only place those CCs on the top two encoder rows so they match
 how you read the screen.
 
@@ -132,6 +138,14 @@ The MPC may then start a new, empty mapping file (for example
 script to see which file is active, then run the **install** script again: it
 always edits whichever mapping is active.
 
+## Absolute instead of relative
+
+If you prefer absolute encoders (0–127, the Q-Link jumps to the encoder's
+position): set `CONTROL=5` near the top of the install script (`dist/install/autorun.sh`),
+and turn off **Relative CC** for the 16 Q-Link encoders in the controller modes.
+Both sides must match: a relative encoder on an absolute mapping only moves the
+Q-Link to the middle.
+
 ## Undo
 
 Run `dist/revert/autorun.sh` the same way as the installer. It empties the 16
@@ -149,8 +163,9 @@ backup in the install folder on the stick is a second way back.
 - **Developer mode is unsupported by Akai/inMusic.** Their own warning says
   changes to the system may cause problems and may void the warranty. This
   project changes no system files, only a mapping file in your own documents.
-- **The controller can't follow the MPC:** the MPC sends no values back, so
-  turning an encoder makes the Q-Link jump to the encoder's position.
+- **The controller can't show the MPC's values:** the MPC sends nothing back, so
+  the encoder LEDs and the controller's screen don't show the Q-Link's value.
+  Look at the MPC's screen.
 
 If the Q-Links stop working, run the check script, and open an issue with its
 `report.txt` if it doesn't make sense.

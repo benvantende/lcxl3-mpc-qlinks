@@ -14,6 +14,11 @@ background: `docs/how-it-works.md`, `docs/ssh.md`.
 - Each script must stay a single file named `autorun.sh`: that's what the MPC's
   script runner looks for.
 
+## Releases
+
+Add a section to `CHANGELOG.md`, then run the Release workflow (Actions tab,
+version such as `1.0.1`). It tests, and attaches the zip from `tools/package.sh`.
+
 ## Facts found on the hardware (MPC Live III, OS 3.10.1)
 
 - Active mapping: `MidiLearnPreviousMapping` in `/data/Settings/MPC/MPC.settings`.
