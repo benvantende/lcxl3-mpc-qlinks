@@ -10,10 +10,9 @@ file, using the official developer mode in MPC OS 3.10.1. Because the knobs
 then drive the Q-Links, they follow whatever is on screen: a plugin, an insert
 effect, the project or a pad.
 
-> **Status:** works on the author's MPC Live III with MPC OS 3.10.1, including
-> relative encoders and both layouts. Not tested on other MPC models or other
-> firmware. Still to be confirmed on the hardware: the automatic restart at the
-> end of the install script (the same step done by hand over SSH works). Read
+> **Status:** works on the author's MPC Live III with MPC OS 3.10.1: install
+> from a USB stick or over SSH, the automatic restart, relative encoders and both
+> layouts. Not tested on other MPC models or other firmware. Read
 > [What can go wrong](#what-can-go-wrong) before you start.
 
 Companion project: [lcxl3-mpc-editor](https://github.com/benvantende/lcxl3-mpc-editor),
