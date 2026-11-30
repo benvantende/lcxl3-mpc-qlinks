@@ -1,9 +1,9 @@
-// Builds modes/*.syx with the mode code of lcxl3-mpc-editor.
-// Usage: node tools/make-modes.mjs ../lcxl3-mpc-editor/src/editor.html
+// Builds modes/*.syx with the mode code of xl3mode.
+// Usage: node tools/make-modes.mjs ../xl3mode/src/editor.html
 import fs from "node:fs";
 
 const src = process.argv[2];
-if (!src) { console.error("usage: node tools/make-modes.mjs <path to lcxl3-mpc-editor/src/editor.html>"); process.exit(1); }
+if (!src) { console.error("usage: node tools/make-modes.mjs <path to xl3mode/src/editor.html>"); process.exit(1); }
 const html = fs.readFileSync(src, "utf8");
 const core = html.slice(html.indexOf("/*CORE-START*/"), html.indexOf("/*CORE-END*/"));
 const blank = html.slice(html.indexOf("function blankPayload"), html.indexOf("async function swapSet"));

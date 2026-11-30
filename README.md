@@ -15,7 +15,7 @@ effect, the project or a pad.
 > layouts. Not tested on other MPC models or other firmware. Read
 > [What can go wrong](#what-can-go-wrong) before you start.
 
-Companion project: [lcxl3-mpc-editor](https://github.com/benvantende/lcxl3-mpc-editor),
+Companion project: [xl3mode](https://github.com/benvantende/xl3mode),
 a browser editor for the Launch Control XL 3's custom modes.
 
 ## What you need
@@ -24,7 +24,7 @@ a browser editor for the Launch Control XL 3's custom modes.
 - A Novation Launch Control XL 3, connected to the MPC by USB or 5-pin MIDI.
 - A USB stick (FAT32 or exFAT).
 - A way to put a custom mode on the controller: Novation Components or
-  [lcxl3-mpc-editor](https://github.com/benvantende/lcxl3-mpc-editor).
+  [xl3mode](https://github.com/benvantende/xl3mode).
 
 ## What is in this project
 
@@ -57,7 +57,7 @@ done (step 6).
 ### 2. Put a Q-Links mode on the controller
 
 Send `modes/Q-Links Horizontal.syx` and/or `modes/Q-Links Vertical.syx` to a free
-slot on the Launch Control XL 3, with Novation Components or lcxl3-mpc-editor.
+slot on the Launch Control XL 3, with Novation Components or xl3mode.
 Both send on MIDI channel 14, so they don't clash with modes on other channels.
 The Q-Link encoders send **relative** values: only which way and how far you
 turn. The MPC adds that to the Q-Link's current value, so nothing jumps when you
@@ -128,7 +128,7 @@ faders and the buttons are switched off as far as a mode allows: LEDs black (bot
 states for the buttons), CC 102 on the controller's global channel. CC 102 is
 "undefined" in the MIDI standard, so the MPC and most gear ignore it.
 
-The modes are built with `node tools/make-modes.mjs <path to lcxl3-mpc-editor/src/editor.html>`.
+The modes are built with `node tools/make-modes.mjs <path to xl3mode/src/editor.html>`.
 
 ## After a firmware update or a preferences reset
 
